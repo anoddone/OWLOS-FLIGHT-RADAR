@@ -1117,6 +1117,8 @@ static const char *board_name(void)
     return "gc9a01";
 #elif RADAR_DISPLAY == DISPLAY_ES3C28P_320x240
     return "es3c28p";
+#elif RADAR_DISPLAY == DISPLAY_ES3C40P_480x320
+    return "es3c40p";
 #elif RADAR_DISPLAY == DISPLAY_NMCYDC5_320x240
     return "nmcydc5";
 #elif RADAR_DISPLAY == DISPLAY_ZLX2_320x240

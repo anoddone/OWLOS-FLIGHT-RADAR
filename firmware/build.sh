@@ -13,7 +13,8 @@ case "$DISP" in
   crow70) NUM=14 ;;
   jc8012) NUM=17 ;;
   crow50) NUM=18 ;;
-  *) echo "this script knows wave7 wave7b crow70 jc8012 crow50; the rest: BUILD.BAT"; exit 1 ;;
+  es3c40p) NUM=20 ;;
+  *) echo "this script knows wave7 wave7b crow70 jc8012 crow50 es3c40p; the rest: BUILD.BAT"; exit 1 ;;
 esac
 TARGET=esp32s3
 [ "$NUM" = 17 ] && TARGET=esp32p4

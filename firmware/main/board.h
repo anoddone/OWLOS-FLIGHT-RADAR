@@ -165,6 +165,45 @@
 #define PIN_BUTTON     0        // BOOT
 #define PIN_LED_WS2812 42       // one WS2812B, green red blue (Bruce's order)
 
+#elif RADAR_DISPLAY == DISPLAY_ES3C40P_480x320
+/* LCDWIKI / Hosyond ES3C40P, 4.0": ESP32-S3 N16R8, ST7796S 320x480 IPS, FT6336U capacitive touch.
+ * the ES3C28P's pins (LCDWIKI's 4inch_esp32s3 schematic), the 3.5" CYD's ST7796 start-up and its
+ * 480x320 layout. pins, inversion and colour order as the AudioKit Remote runs this board (LovyanGFX:
+ * invert = true, BGR, SPI at 80 MHz); the landscape was found on one, below. its USB-C is the S3's
+ * own USB. runs on one here (2026-11-26): picture, touch, WiFi, planes, map, weather */
+#define DISP_LCD_SPI   1
+#define LCD_CHIP_ST7796 1
+#define PIN_LCD_SCLK  12
+#define PIN_LCD_MOSI  11
+#define PIN_LCD_MISO  13
+#define PIN_LCD_DC    46
+#define PIN_LCD_CS    10
+#define PIN_LCD_RST   (-1)      // tied to the board's reset
+#define PIN_LCD_BL    45        // high = lit, a BSS138 low-side switch
+/* 10-13 are the S3's FSPI IOMUX pins, so 80 MHz needs no GPIO matrix: the AudioKit Remote runs
+ * it there. stripes or snow on the screen = go to 40 */
+#define LCD_SPI_HZ    (80 * 1000 * 1000)
+/* MV|BGR, as the ES3C28P: upright with the USB-C on the right. seen on one (2026-11-26): 0x68
+ * (LovyanGFX's rotation 1) came out mirrored top to bottom, 0xA8 mirrored left to right. SET's FLIP
+ * turns it over */
+#define LCD_MADCTL    0x28
+/* 40 strips. 480 wide, and the second core has strips of its own, all in the chip's own RAM: at 16
+ * rows that left 3.7 KB of it, and every TLS connection timed out (seen on one, 2026-11-26) */
+#define DISP_STRIP     8
+#define DISP_HELPER   1
+/* an IPS panel: colours inverted first, the 3.5" CYD's plain start-up behind BOOT in case */
+#define LCD_INVERT     1
+#define LCD_PROFILES   2
+#define LCD_ORDER      { 0, 1 }
+#define TOUCH_FT6336   1
+#define FT6336_ADDR    0x38
+#define TOUCH_RAW_SPAN 480      // it counts screen pixels, 320x480 standing: the long way is the picture's width
+#define PIN_I2C_SDA   16
+#define PIN_I2C_SCL   15
+#define PIN_T_RST     18
+#define PIN_BUTTON     0        // BOOT
+#define PIN_LED_WS2812 42       // one WS2812B, as on the ES3C28P
+
 #elif RADAR_DISPLAY == DISPLAY_NMCYDC5_320x240
 /* NM-CYD-C5, 2.8" in the CYD's form: ESP32-C5-WROOM-1 N16R8, ST7789 320x240, XPT2046 resistive.
  * pins from its maker's schematic SCH_NM-CYD-C5-v1.0 (RockBase-iot/NM-CYD-C5, gone from GitHub,
@@ -508,8 +547,9 @@
 #define DISP_HELPER_HALF 0      // 0: the second core's strips are its own, under this core's (main.c)
 #endif
 
-// raw touch units across the screen, for the sanity check of a stored alignment
-#if TOUCH_CST816
+// raw touch units across the screen, for the sanity check of a stored alignment (a board may set its own)
+#ifdef TOUCH_RAW_SPAN
+#elif TOUCH_CST816
 #define TOUCH_RAW_SPAN 240
 #elif TOUCH_FT6336
 #define TOUCH_RAW_SPAN 320      // it counts screen pixels, 240x320 standing

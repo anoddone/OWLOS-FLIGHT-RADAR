@@ -133,26 +133,35 @@ static const init_cmd_t INIT_V3[] = {
 #endif
 
 #elif LCD_CHIP_ST7796
-static const init_cmd_t INIT[] = {
-    { 0x01, 0, { 0 }, 120 },                                  /* software reset (no RST pin) */
-    { 0x11, 0, { 0 }, 100 },                                  /* sleep out */
-    { 0x36, 1, { LCD_MADCTL }, 0 },
-    { 0x3A, 1, { 0x55 }, 0 },                                /* 16 bits a pixel */
-    { 0xF0, 1, { 0xC3 }, 0 },                                /* command set unlock, part 1 */
-    { 0xF0, 1, { 0x96 }, 0 },                                /* and part 2 */
-    { 0xB4, 1, { 0x01 }, 0 },
-    { 0xB7, 1, { 0xC6 }, 0 },
-    { 0xE8, 8, { 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33 }, 0 },
-    { 0xC1, 1, { 0x06 }, 0 },
-    { 0xC2, 1, { 0xA7 }, 0 },
-    { 0xC5, 1, { 0x18 }, 0 },
-    { 0xE0, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B }, 0 },
-    { 0xE1, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2D, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B }, 0 },
-    { 0xF0, 1, { 0x3C }, 0 },                                /* lock again */
-    { 0xF0, 1, { 0x69 }, 0 },
-    { 0x20, 0, { 0 }, 0 },                                   /* no inversion, like ViewOwl */
-    { 0x29, 0, { 0 }, 20 },
-};
+/* the 3.5" CYD's panel wants no inversion (as ViewOwl); the ES3C40P's IPS one wants it on
+ * (board.h LCD_INVERT). with LCD_PROFILES the other one is the second profile, behind BOOT */
+#ifndef LCD_INVERT
+#define LCD_INVERT 0
+#endif
+#define ST7796_INIT(inv) {                                                  \
+    { 0x01, 0, { 0 }, 120 },                                  /* software reset (no RST pin) */ \
+    { 0x11, 0, { 0 }, 100 },                                  /* sleep out */ \
+    { 0x36, 1, { LCD_MADCTL }, 0 },                                         \
+    { 0x3A, 1, { 0x55 }, 0 },                                /* 16 bits a pixel */ \
+    { 0xF0, 1, { 0xC3 }, 0 },                                /* command set unlock, part 1 */ \
+    { 0xF0, 1, { 0x96 }, 0 },                                /* and part 2 */ \
+    { 0xB4, 1, { 0x01 }, 0 },                                               \
+    { 0xB7, 1, { 0xC6 }, 0 },                                               \
+    { 0xE8, 8, { 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33 }, 0 },     \
+    { 0xC1, 1, { 0x06 }, 0 },                                               \
+    { 0xC2, 1, { 0xA7 }, 0 },                                               \
+    { 0xC5, 1, { 0x18 }, 0 },                                               \
+    { 0xE0, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B }, 0 }, \
+    { 0xE1, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2D, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B }, 0 }, \
+    { 0xF0, 1, { 0x3C }, 0 },                                /* lock again */ \
+    { 0xF0, 1, { 0x69 }, 0 },                                               \
+    { (inv) ? 0x21 : 0x20, 0, { 0 }, 0 },                    /* inversion on or off */ \
+    { 0x29, 0, { 0 }, 20 },                                                 \
+}
+static const init_cmd_t INIT[] = ST7796_INIT(LCD_INVERT);
+#if LCD_PROFILES
+static const init_cmd_t INIT_OTHER[] = ST7796_INIT(!LCD_INVERT);
+#endif
 #define CHIP "ST7796"
 
 #elif LCD_CHIP_ST7789
@@ -282,6 +291,9 @@ static const profile_t PROFILE_LIST[] = {
 #elif LCD_PROFILES && LCD_CHIP_ST7789
     PROFILE("ST7789 RGB", INIT),
     PROFILE("ST7789 BGR", INIT_BGR),
+#elif LCD_PROFILES && LCD_CHIP_ST7796
+    PROFILE(LCD_INVERT ? "ST7796 IPS" : "ST7796", INIT),
+    PROFILE(LCD_INVERT ? "ST7796" : "ST7796 IPS", INIT_OTHER),
 #else
     PROFILE(CHIP, INIT),
 #endif
